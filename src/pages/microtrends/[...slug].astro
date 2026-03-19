@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import MicrotrendLayout from '../../layouts/MicrotrendLayout.astro';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('microtrends');
+  return articles.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const frontmatter = {
+  ...entry.data,
+  date: entry.data.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+  isoDate: entry.data.date.toISOString(),
+};
+---
+
+<MicrotrendLayout frontmatter={frontmatter}>
+  <Content />
+</MicrotrendLayout>

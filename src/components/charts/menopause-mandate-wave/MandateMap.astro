@@ -1,0 +1,112 @@
+---
+---
+
+<div class="my-12 -mx-6 md:-mx-12 lg:-mx-20">
+  <div id="mandate-map" class="w-full" style="min-height: 420px;"></div>
+  <!-- Legend -->
+  <div class="flex flex-wrap justify-center gap-4 mt-4 px-6">
+    <div class="flex items-center gap-2">
+      <span class="w-3 h-3 rounded-sm bg-forest dark:bg-sage"></span>
+      <span class="text-xs text-charcoal-light dark:text-night-text-muted">Enacted (Insurance)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="w-3 h-3 rounded-sm bg-forest-light dark:bg-sage-light"></span>
+      <span class="text-xs text-charcoal-light dark:text-night-text-muted">Enacted (Workplace)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="w-3 h-3 rounded-sm bg-sage dark:bg-[#5A8A72]"></span>
+      <span class="text-xs text-charcoal-light dark:text-night-text-muted">Enacted (Education)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="w-3 h-3 rounded-sm bg-copper dark:bg-copper-light"></span>
+      <span class="text-xs text-charcoal-light dark:text-night-text-muted">Pending</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="w-3 h-3 rounded-sm bg-cream dark:bg-night-surface"></span>
+      <span class="text-xs text-charcoal-light dark:text-night-text-muted">No Action</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { stateMandates } from './data';
+  import { isDark, mandateColor, statusLabel, getLayout, plotlyConfig, observeTheme } from '../PlotlyColors';
+
+  async function renderMap() {
+    const Plotly = await import('plotly.js-dist-min');
+    const dark = isDark();
+
+    const statusOrder: Record<string, number> = {
+      'no-action': 0, 'pending': 1, 'enacted-education': 2, 'enacted-workplace': 3, 'enacted-insurance': 4,
+    };
+
+    const sorted = [...stateMandates].sort((a, b) => (statusOrder[a.status] || 0) - (statusOrder[b.status] || 0));
+    const locations = sorted.map(s => s.abbr);
+    const z = sorted.map(s => statusOrder[s.status] || 0);
+    const colors = sorted.map(s => mandateColor(s.status, dark));
+    const hoverText = sorted.map(s => {
+      let text = `<b>${s.state}</b><br>${statusLabel(s.status)}`;
+      if (s.bill) text += `<br>Bill: ${s.bill}`;
+      if (s.effective) text += `<br>Effective: ${s.effective}`;
+      if (s.details) text += `<br><i>${s.details}</i>`;
+      return text;
+    });
+
+    const trace = {
+      type: 'choropleth' as const,
+      locationmode: 'USA-states' as const,
+      locations,
+      z,
+      text: hoverText,
+      hoverinfo: 'text' as const,
+      colorscale: [
+        [0, mandateColor('no-action', dark)],
+        [0.25, mandateColor('pending', dark)],
+        [0.5, mandateColor('enacted-education', dark)],
+        [0.75, mandateColor('enacted-workplace', dark)],
+        [1, mandateColor('enacted-insurance', dark)],
+      ],
+      showscale: false,
+      marker: { line: { color: dark ? '#0F1F1B' : '#FAFAF5', width: 1 } },
+    };
+
+    const layout = {
+      ...getLayout(dark),
+      geo: {
+        scope: 'usa' as const,
+        showlakes: false,
+        showland: false,
+        bgcolor: 'rgba(0,0,0,0)',
+        lakecolor: 'rgba(0,0,0,0)',
+        subunitcolor: dark ? '#2A4A3E' : '#EDE8D5',
+      },
+      margin: { t: 10, r: 0, b: 10, l: 0 },
+      height: 420,
+    };
+
+    Plotly.newPlot('mandate-map', [trace], layout, plotlyConfig);
+
+    observeTheme('mandate-map', (nowDark) => {
+      const newColors = sorted.map(s => mandateColor(s.status, nowDark));
+      const newScale = [
+        [0, mandateColor('no-action', nowDark)],
+        [0.25, mandateColor('pending', nowDark)],
+        [0.5, mandateColor('enacted-education', nowDark)],
+        [0.75, mandateColor('enacted-workplace', nowDark)],
+        [1, mandateColor('enacted-insurance', nowDark)],
+      ];
+      Plotly.restyle('mandate-map', {
+        colorscale: [newScale],
+        'marker.line.color': nowDark ? '#0F1F1B' : '#FAFAF5',
+      } as any);
+      Plotly.relayout('mandate-map', {
+        ...getLayout(nowDark),
+        'geo.bgcolor': 'rgba(0,0,0,0)',
+        'geo.subunitcolor': nowDark ? '#2A4A3E' : '#EDE8D5',
+        margin: { t: 10, r: 0, b: 10, l: 0 },
+      });
+    });
+  }
+
+  renderMap();
+</script>

@@ -1,0 +1,37 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<header class="sticky top-0 z-50 border-b border-cream dark:border-night-border bg-ivory/90 dark:bg-night-bg/90 backdrop-blur-md transition-colors duration-300">
+  <div class="max-w-[var(--container-max)] mx-auto px-6 h-16 flex items-center justify-between">
+    <!-- Logo / Site name -->
+    <a href="/" class="flex items-center gap-3 group">
+      <div class="w-8 h-8 rounded-lg bg-forest dark:bg-sage flex items-center justify-center transition-colors">
+        <span class="text-ivory dark:text-night-bg font-serif text-lg leading-none">M</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-serif text-xl text-forest dark:text-night-text leading-tight tracking-tight group-hover:text-copper dark:group-hover:text-copper transition-colors">
+          Microtrends
+        </span>
+        <span class="text-[10px] uppercase tracking-[0.2em] text-sage dark:text-night-text-muted font-medium leading-none">
+          Healthcare
+        </span>
+      </div>
+    </a>
+
+    <!-- Navigation -->
+    <nav class="hidden md:flex items-center gap-8">
+      <a href="/signals" class="text-sm font-medium text-charcoal-light dark:text-night-text-muted hover:text-forest dark:hover:text-copper transition-colors">
+        Signals
+      </a>
+      <a href="/#about" class="text-sm font-medium text-charcoal-light dark:text-night-text-muted hover:text-forest dark:hover:text-copper transition-colors">
+        About
+      </a>
+    </nav>
+
+    <!-- Right side -->
+    <div class="flex items-center gap-2">
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

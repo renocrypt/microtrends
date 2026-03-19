@@ -1,0 +1,91 @@
+---
+---
+
+<div class="my-12">
+  <div id="self-diagnosis-chart" class="w-full" style="min-height: 350px;"></div>
+</div>
+
+<script>
+  import { isDark, palette, getLayout, plotlyConfig, observeTheme } from '../PlotlyColors';
+
+  async function render() {
+    const Plotly = await import('plotly.js-dist-min');
+    const dark = isDark();
+
+    const res = await fetch('/data/self-diagnosis-pipeline.csv');
+    const text = await res.text();
+    const rows = text.trim().split('\n').slice(1).map(r => r.split(','));
+
+    const generations = rows.map(r => r[0]);
+    const selfDiagnosed = rows.map(r => parseFloat(r[1]));
+    const soughtAdvice = rows.map(r => parseFloat(r[2]));
+    const neverFollowUp = rows.map(r => parseFloat(r[3]));
+
+    function colors(d: boolean) {
+      return {
+        diag: d ? palette.copperLight : palette.copper,
+        advice: d ? palette.sage : palette.forest,
+        noFollow: d ? palette.nightTextMuted : palette.charcoalLight,
+      };
+    }
+
+    const c = colors(dark);
+
+    const traces = [
+      {
+        type: 'bar' as const, name: 'Self-diagnosed via social media', x: generations, y: selfDiagnosed,
+        marker: { color: c.diag },
+        text: selfDiagnosed.map(v => v + '%'), textposition: 'outside' as const,
+        textfont: { size: 11, color: dark ? palette.nightText : palette.charcoal },
+        hovertemplate: '<b>%{x}</b><br>Self-diagnosed on social media: %{y}%<br><i>LifeStance Health 2025</i><extra></extra>',
+      },
+      {
+        type: 'bar' as const, name: 'Sought health advice on social media', x: generations, y: soughtAdvice,
+        marker: { color: c.advice },
+        text: soughtAdvice.map(v => v + '%'), textposition: 'outside' as const,
+        textfont: { size: 11, color: dark ? palette.nightText : palette.charcoal },
+        hovertemplate: '<b>%{x}</b><br>Sought health advice on social: %{y}%<extra></extra>',
+      },
+      {
+        type: 'bar' as const, name: 'Never followed up with clinician', x: generations, y: neverFollowUp,
+        marker: { color: c.noFollow },
+        text: neverFollowUp.map(v => v + '%'), textposition: 'outside' as const,
+        textfont: { size: 11, color: dark ? palette.nightText : palette.charcoal },
+        hovertemplate: '<b>%{x}</b><br>Never followed up: %{y}%<extra></extra>',
+      },
+    ];
+
+    const layout = {
+      ...getLayout(dark),
+      height: 350,
+      margin: { t: 30, r: 20, b: 60, l: 50 },
+      barmode: 'group' as const,
+      bargap: 0.2,
+      legend: {
+        orientation: 'h' as const, x: 0.5, xanchor: 'center' as const, y: -0.2,
+        font: { size: 10, color: dark ? palette.nightTextMuted : palette.charcoalLight },
+      },
+      yaxis: { ...getLayout(dark).yaxis, range: [0, 65] },
+    };
+
+    Plotly.newPlot('self-diagnosis-chart', traces, layout, plotlyConfig);
+
+    observeTheme('self-diagnosis-chart', (nowDark) => {
+      const nc = colors(nowDark);
+      Plotly.restyle('self-diagnosis-chart', {
+        'marker.color': [
+          [nc.diag, nc.diag, nc.diag, nc.diag],
+          [nc.advice, nc.advice, nc.advice, nc.advice],
+          [nc.noFollow, nc.noFollow, nc.noFollow, nc.noFollow],
+        ],
+        'textfont.color': nowDark ? palette.nightText : palette.charcoal,
+      } as any);
+      Plotly.relayout('self-diagnosis-chart', {
+        ...getLayout(nowDark), height: 350, margin: { t: 30, r: 20, b: 60, l: 50 },
+        'legend.font.color': nowDark ? palette.nightTextMuted : palette.charcoalLight,
+      });
+    });
+  }
+
+  render();
+</script>

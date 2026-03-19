@@ -1,0 +1,10 @@
+platform,type,price_usd,model
+K Health,Primary care,49,monthly subscription
+K Health,Urgent care visit,73,per visit
+Amazon One Medical,Messaging,29,per visit
+Amazon One Medical,Video,49,per visit
+GoodRx Care,General,19,per visit
+Teladoc,General,75,per visit
+Teladoc,Mental health,99,per visit
+MDLive,General,82,per visit
+MDLive,Psychiatry,284,per visit

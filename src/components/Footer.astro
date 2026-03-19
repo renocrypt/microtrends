@@ -1,0 +1,91 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-cream dark:border-night-border bg-ivory dark:bg-night-bg transition-colors duration-300">
+  <div class="max-w-[var(--container-max)] mx-auto px-6 py-16">
+    <div class="grid md:grid-cols-3 gap-12">
+      <!-- Brand -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-forest dark:bg-sage flex items-center justify-center">
+            <span class="text-ivory dark:text-night-bg font-serif text-lg leading-none">M</span>
+          </div>
+          <span class="font-serif text-xl text-forest dark:text-night-text">Microtrends</span>
+        </div>
+        <p class="text-sm text-charcoal-light dark:text-night-text-muted leading-relaxed max-w-xs">
+          Spotting the small signals that reshape healthcare before they become obvious.
+        </p>
+      </div>
+
+      <!-- Links -->
+      <div class="space-y-4">
+        <h4 class="text-xs uppercase tracking-[0.15em] font-semibold text-sage dark:text-night-text-muted">Navigate</h4>
+        <nav aria-label="Footer navigation" class="flex flex-col gap-2">
+          <a href="/" class="text-sm text-charcoal-light dark:text-night-text-muted hover:text-copper transition-colors">Home</a>
+          <a href="/signals" class="text-sm text-charcoal-light dark:text-night-text-muted hover:text-copper transition-colors">Signals</a>
+          <a href="/#about" class="text-sm text-charcoal-light dark:text-night-text-muted hover:text-copper transition-colors">About</a>
+        </nav>
+      </div>
+
+      <!-- Subscribe -->
+      <div class="space-y-4">
+        <h4 class="text-xs uppercase tracking-[0.15em] font-semibold text-sage dark:text-night-text-muted">Stay informed</h4>
+        <p class="text-sm text-charcoal-light dark:text-night-text-muted">
+          Get weekly microtrend signals delivered to your inbox.
+        </p>
+        <form id="newsletter-form" class="flex gap-2">
+          <label for="newsletter-email" class="sr-only">Email address</label>
+          <input
+            id="newsletter-email"
+            type="email"
+            placeholder="your@email.com"
+            required
+            class="flex-1 px-4 py-2.5 text-sm bg-cream dark:bg-night-surface border border-cream dark:border-night-border rounded-lg
+                   text-charcoal dark:text-night-text placeholder:text-sage dark:placeholder:text-night-text-muted
+                   focus:outline-none focus:ring-2 focus:ring-copper/40 transition-all"
+          />
+          <button
+            type="submit"
+            aria-label="Subscribe to newsletter"
+            class="px-5 py-2.5 text-sm font-medium bg-forest dark:bg-copper text-ivory rounded-lg
+                   hover:bg-forest-light dark:hover:bg-copper-dark transition-colors cursor-pointer"
+          >
+            Subscribe
+          </button>
+        </form>
+        <p id="newsletter-feedback" class="text-sm text-copper hidden">
+          Thanks! We'll let you know when the newsletter launches.
+        </p>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="mt-12 pt-8 border-t border-cream dark:border-night-border flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p class="text-xs text-sage dark:text-night-text-muted">
+        &copy; {year} Microtrends Healthcare. All rights reserved.
+      </p>
+      <p class="text-xs text-sage dark:text-night-text-muted">
+        Signal reports, not financial advice.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function initNewsletter() {
+    const form = document.getElementById('newsletter-form');
+    const feedback = document.getElementById('newsletter-feedback');
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (form && feedback) {
+        form.classList.add('hidden');
+        feedback.classList.remove('hidden');
+      }
+    });
+  }
+
+  initNewsletter();
+  document.addEventListener('astro:after-swap', initNewsletter);
+</script>

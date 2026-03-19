@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicrotrendCard from '../components/MicrotrendCard.astro';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('microtrends');
+const sorted = articles.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout title="Signals — Microtrends Healthcare" description="Data-backed healthcare microtrend signal reports. Browse the small shifts that are quietly reshaping healthcare.">
+  <section class="max-w-[var(--container-max)] mx-auto px-6 pt-16 md:pt-24 pb-8">
+    <div class="max-w-2xl">
+      <p class="text-[11px] uppercase tracking-[0.2em] font-semibold text-copper mb-4">Signal Reports</p>
+      <h1 class="font-serif text-4xl md:text-5xl text-forest dark:text-night-text leading-[1.1] mb-6">
+        Latest Signals
+      </h1>
+      <p class="text-base text-charcoal-light dark:text-night-text-muted leading-relaxed">
+        Each signal is validated against multiple evidence layers: consumer behavior, clinician workflow, funding, policy, and clinical evidence.
+      </p>
+    </div>
+  </section>
+
+  <div class="max-w-[var(--container-max)] mx-auto px-6">
+    <div class="border-t border-cream dark:border-night-border"></div>
+  </div>
+
+  <section class="max-w-[var(--container-max)] mx-auto px-6 py-16">
+    <div class="flex items-center justify-between mb-10">
+      <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-sage dark:text-night-text-muted">
+        {sorted.length} active signals
+      </span>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      {sorted.map((article) => (
+        <MicrotrendCard
+          title={article.data.title}
+          signal={article.data.signal}
+          category={article.data.category}
+          confidence={article.data.confidence}
+          timeHorizon={article.data.timeHorizon}
+          slug={article.id}
+          date={article.data.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

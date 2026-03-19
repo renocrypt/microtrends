@@ -1,0 +1,86 @@
+---
+---
+
+<div class="my-12">
+  <div id="care-channels-chart" class="w-full" style="min-height: 400px;"></div>
+</div>
+
+<script>
+  import { isDark, palette, getLayout, plotlyConfig, observeTheme } from '../PlotlyColors';
+
+  async function render() {
+    const Plotly = await import('plotly.js-dist-min');
+    const dark = isDark();
+
+    const res = await fetch('/data/care-channels-by-generation.csv');
+    const text = await res.text();
+    const rows = text.trim().split('\n').slice(1).map(r => r.split(','));
+
+    const generations = rows.map(r => r[0]);
+    const pcpConsulted = rows.map(r => parseFloat(r[1]));
+    const urgentCareED = rows.map(r => parseFloat(r[2]));
+    const telehealth = rows.map(r => parseFloat(r[3]));
+
+    function colors(d: boolean) {
+      return {
+        pcp: d ? palette.sage : palette.forest,
+        urgent: d ? palette.copperLight : palette.copper,
+        tele: d ? palette.sageLight : palette.forestLight,
+      };
+    }
+
+    const c = colors(dark);
+
+    const traces = [
+      {
+        type: 'bar' as const, name: 'Consulted PCP (past year)', x: generations, y: pcpConsulted,
+        marker: { color: c.pcp }, text: pcpConsulted.map(v => v + '%'), textposition: 'outside' as const,
+        textfont: { size: 11, color: dark ? palette.nightText : palette.charcoal },
+        hovertemplate: '<b>%{x}</b><br>Consulted PCP: %{y}%<extra></extra>',
+      },
+      {
+        type: 'bar' as const, name: 'Relied on urgent care/ED', x: generations, y: urgentCareED,
+        marker: { color: c.urgent }, text: urgentCareED.map(v => v + '%'), textposition: 'outside' as const,
+        textfont: { size: 11, color: dark ? palette.nightText : palette.charcoal },
+        hovertemplate: '<b>%{x}</b><br>Urgent care/ED: %{y}%<extra></extra>',
+      },
+      {
+        type: 'bar' as const, name: 'Latest visit was telehealth', x: generations, y: telehealth,
+        marker: { color: c.tele }, text: telehealth.map(v => v + '%'), textposition: 'outside' as const,
+        textfont: { size: 11, color: dark ? palette.nightText : palette.charcoal },
+        hovertemplate: '<b>%{x}</b><br>Telehealth: %{y}%<extra></extra>',
+      },
+    ];
+
+    const layout = {
+      ...getLayout(dark),
+      height: 400,
+      margin: { t: 30, r: 20, b: 60, l: 50 },
+      barmode: 'group' as const,
+      bargap: 0.2,
+      bargroupgap: 0.05,
+      legend: {
+        orientation: 'h' as const, x: 0.5, xanchor: 'center' as const, y: -0.18,
+        font: { size: 11, color: dark ? palette.nightTextMuted : palette.charcoalLight },
+      },
+      yaxis: { ...getLayout(dark).yaxis, title: { text: '%', standoff: 10 }, range: [0, 70] },
+    };
+
+    Plotly.newPlot('care-channels-chart', traces, layout, plotlyConfig);
+
+    observeTheme('care-channels-chart', (nowDark) => {
+      const nc = colors(nowDark);
+      Plotly.restyle('care-channels-chart', {
+        'marker.color': [[nc.pcp, nc.pcp, nc.pcp, nc.pcp], [nc.urgent, nc.urgent, nc.urgent, nc.urgent], [nc.tele, nc.tele, nc.tele, nc.tele]],
+        'textfont.color': nowDark ? palette.nightText : palette.charcoal,
+      } as any);
+      Plotly.relayout('care-channels-chart', {
+        ...getLayout(nowDark),
+        height: 400, margin: { t: 30, r: 20, b: 60, l: 50 },
+        'legend.font.color': nowDark ? palette.nightTextMuted : palette.charcoalLight,
+      });
+    });
+  }
+
+  render();
+</script>

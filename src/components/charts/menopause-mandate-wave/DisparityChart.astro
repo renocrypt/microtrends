@@ -1,0 +1,78 @@
+---
+---
+
+<div class="my-12">
+  <div id="disparity-chart" class="w-full" style="min-height: 320px;"></div>
+</div>
+
+<script>
+  import { isDark, palette, getLayout, plotlyConfig, observeTheme } from '../PlotlyColors';
+  import { disparityData } from './data';
+
+  async function renderChart() {
+    const Plotly = await import('plotly.js-dist-min');
+    const dark = isDark();
+
+    const groups = disparityData.map(d => d.group);
+
+    const traceHRT = {
+      type: 'bar' as const,
+      name: 'HRT Access (indexed)',
+      x: groups,
+      y: disparityData.map(d => d.hrtLikelihood),
+      text: disparityData.map(d => `${d.hrtLikelihood}%`),
+      textposition: 'outside' as const,
+      textfont: { size: 12, color: dark ? palette.nightText : palette.charcoal },
+      marker: { color: dark ? palette.sage : palette.forest },
+      hovertemplate: '<b>%{x}</b><br>HRT likelihood: %{y}% (indexed to White women)<extra></extra>',
+    };
+
+    const traceYears = {
+      type: 'bar' as const,
+      name: 'Symptom Duration (years)',
+      x: groups,
+      y: disparityData.map(d => d.symptomYears),
+      text: disparityData.map(d => `${d.symptomYears} yrs`),
+      textposition: 'outside' as const,
+      textfont: { size: 12, color: dark ? palette.nightText : palette.charcoal },
+      marker: { color: dark ? palette.copperLight : palette.copper },
+      hovertemplate: '<b>%{x}</b><br>Average symptom duration: %{y} years<extra></extra>',
+    };
+
+    const layout = {
+      ...getLayout(dark),
+      height: 320,
+      margin: { t: 30, r: 20, b: 50, l: 50 },
+      barmode: 'group' as const,
+      bargap: 0.25,
+      bargroupgap: 0.1,
+      legend: {
+        orientation: 'h' as const,
+        x: 0.5, xanchor: 'center' as const,
+        y: -0.15,
+        font: { size: 11, color: dark ? palette.nightTextMuted : palette.charcoalLight },
+      },
+      yaxis: {
+        ...getLayout(dark).yaxis,
+        title: { text: '', standoff: 10 },
+      },
+    };
+
+    Plotly.newPlot('disparity-chart', [traceHRT, traceYears], layout, plotlyConfig);
+
+    observeTheme('disparity-chart', (nowDark) => {
+      Plotly.restyle('disparity-chart', {
+        'marker.color': [[nowDark ? palette.sage : palette.forest], [nowDark ? palette.copperLight : palette.copper]],
+        'textfont.color': nowDark ? palette.nightText : palette.charcoal,
+      } as any);
+      Plotly.relayout('disparity-chart', {
+        ...getLayout(nowDark),
+        height: 320,
+        margin: { t: 30, r: 20, b: 50, l: 50 },
+        'legend.font.color': nowDark ? palette.nightTextMuted : palette.charcoalLight,
+      });
+    });
+  }
+
+  renderChart();
+</script>

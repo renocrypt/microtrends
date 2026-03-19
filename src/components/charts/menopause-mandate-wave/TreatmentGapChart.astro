@@ -1,0 +1,83 @@
+---
+---
+
+<div class="my-12">
+  <div id="treatment-gap-chart" class="w-full" style="min-height: 350px;"></div>
+</div>
+
+<script>
+  import { isDark, palette, getLayout, plotlyConfig, observeTheme } from '../PlotlyColors';
+
+  async function renderChart() {
+    const Plotly = await import('plotly.js-dist-min');
+    const dark = isDark();
+
+    const labels = [
+      'Premium impact\nof mandates',
+      'Earnings cut\nwithin 4 years',
+      'Annual economic\nimpact',
+      'Seek care,\ngo untreated',
+      'Have full\nRx coverage',
+    ];
+    const values = [0.05, 10, 26.6, 75, 26];
+    const displayText = ['0.05%', '10%', '$26.6B', '75%', '26%'];
+    const sources = [
+      'CHBRP actuarial analysis',
+      'Stanford/UCL March 2025',
+      'Mayo Clinic Proceedings 2023',
+      'Yale insurance claims review',
+      'GoodRx 2025 survey',
+    ];
+
+    function barColors(d: boolean) {
+      return [
+        d ? palette.copperLight : palette.copper,
+        d ? palette.nightTextMuted : palette.charcoalLight,
+        d ? palette.nightTextMuted : palette.charcoalLight,
+        d ? palette.sage : palette.forest,
+        d ? palette.sage : palette.forest,
+      ];
+    }
+
+    const trace = {
+      type: 'bar' as const,
+      orientation: 'h' as const,
+      y: labels,
+      x: values,
+      text: displayText,
+      textposition: 'outside' as const,
+      textfont: { family: "'Work Sans', sans-serif", size: 13, color: dark ? palette.nightText : palette.charcoal },
+      hovertemplate: labels.map((l, i) => `<b>${l.replace('\n', ' ')}</b><br>${displayText[i]}<br><i>${sources[i]}</i><extra></extra>`),
+      marker: {
+        color: barColors(dark),
+        line: { width: 0 },
+      },
+    };
+
+    const layout = {
+      ...getLayout(dark),
+      height: 350,
+      margin: { t: 10, r: 80, b: 30, l: 130 },
+      xaxis: { ...getLayout(dark).xaxis, showticklabels: false, showgrid: false, zeroline: false },
+      yaxis: { ...getLayout(dark).yaxis, automargin: true, tickfont: { size: 12 } },
+      bargap: 0.3,
+    };
+
+    Plotly.newPlot('treatment-gap-chart', [trace], layout, plotlyConfig);
+
+    observeTheme('treatment-gap-chart', (nowDark) => {
+      Plotly.restyle('treatment-gap-chart', {
+        'marker.color': [barColors(nowDark)],
+        'textfont.color': nowDark ? palette.nightText : palette.charcoal,
+      } as any);
+      Plotly.relayout('treatment-gap-chart', {
+        ...getLayout(nowDark),
+        height: 350,
+        margin: { t: 10, r: 80, b: 30, l: 130 },
+        'xaxis.showticklabels': false, 'xaxis.showgrid': false, 'xaxis.zeroline': false,
+      });
+    });
+  }
+
+  renderChart();
+</script>

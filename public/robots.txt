@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://health.renocrypt.com/sitemap-index.xml

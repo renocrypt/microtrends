@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Class-based dark mode (toggled via html.dark) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Evergreen Authority — Day/Night Mode
+ * Forest Green + Copper palette
+ */
+
+@theme {
+  /* Light mode colors */
+  --color-forest: #1A3C34;
+  --color-forest-light: #2A5C4A;
+  --color-sage: #7D9B8A;
+  --color-sage-light: #A8C4B4;
+  --color-copper: #C17F3E;
+  --color-copper-light: #D4943A;
+  --color-copper-dark: #A66A2E;
+  --color-ivory: #FAFAF5;
+  --color-cream: #EDE8D5;
+  --color-charcoal: #2C2C2C;
+  --color-charcoal-light: #4A4A4A;
+
+  /* Dark mode colors */
+  --color-night-bg: #0F1F1B;
+  --color-night-surface: #162B25;
+  --color-night-surface-alt: #1E3830;
+  --color-night-text: #E8E4DF;
+  --color-night-text-muted: #9CA8A2;
+  --color-night-border: #2A4A3E;
+
+  /* Typography */
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Work Sans', system-ui, sans-serif;
+
+  /* Spacing */
+  --container-max: 72rem;
+  --content-max: 48rem;
+}
+
+/* Base styles */
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-charcoal);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark mode base */
+html.dark body {
+  background-color: var(--color-night-bg);
+  color: var(--color-night-text);
+}
+
+/* Serif headings */
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+h1 {
+  font-weight: 800;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--color-sage-light);
+  color: var(--color-forest);
+}
+
+html.dark ::selection {
+  background-color: var(--color-forest-light);
+  color: var(--color-night-text);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-sage);
+  border-radius: 4px;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: var(--color-night-surface);
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: var(--color-night-border);
+}

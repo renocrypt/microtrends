@@ -1,0 +1,5 @@
+channel,cost_low,cost_high,label
+Async telehealth,40,90,"$40–90"
+PCP office visit,150,200,"~$176 avg"
+Urgent care,150,300,"$150–300"
+Emergency department,1734,2715,"$1,734–2,715"

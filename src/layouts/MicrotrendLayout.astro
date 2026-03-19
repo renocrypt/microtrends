@@ -1,0 +1,135 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    signal: string;
+    category: string;
+    confidence: 'emerging' | 'growing' | 'accelerating';
+    timeHorizon: string;
+    date: string;
+    evidence: string;
+    counter: string;
+    implication: string;
+    sources?: string[];
+  };
+}
+
+const { frontmatter } = Astro.props;
+
+const confidenceStyles = {
+  emerging: 'bg-sage/20 text-forest dark:bg-sage/10 dark:text-sage',
+  growing: 'bg-copper/15 text-copper-dark dark:bg-copper/10 dark:text-copper',
+  accelerating: 'bg-forest/15 text-forest dark:bg-forest-light/15 dark:text-sage-light',
+};
+---
+
+<BaseLayout
+  title={`${frontmatter.title} — Microtrends Healthcare`}
+  description={frontmatter.signal}
+  ogType="article"
+  publishedDate={frontmatter.isoDate || frontmatter.date}
+  category={frontmatter.category}
+>
+  <article class="max-w-[var(--content-max)] mx-auto px-6 py-12 md:py-20">
+    <!-- Header -->
+    <header class="mb-12">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-sage dark:text-night-text-muted">
+          {frontmatter.category}
+        </span>
+        <span class="text-sage dark:text-night-text-muted">&middot;</span>
+        <time class="text-[11px] text-sage dark:text-night-text-muted tabular-nums">
+          {frontmatter.date}
+        </time>
+        <span class="text-sage dark:text-night-text-muted">&middot;</span>
+        <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${confidenceStyles[frontmatter.confidence]}`}>
+          {frontmatter.confidence}
+        </span>
+      </div>
+
+      <h1 class="font-serif text-3xl md:text-5xl text-forest dark:text-night-text leading-tight mb-6">
+        {frontmatter.title}
+      </h1>
+
+      <p class="text-lg text-charcoal-light dark:text-night-text-muted leading-relaxed">
+        {frontmatter.signal}
+      </p>
+    </header>
+
+    <!-- Signal structure boxes -->
+    <div class="grid gap-4 mb-12">
+      <!-- Evidence -->
+      <div class="p-5 rounded-xl border border-cream dark:border-night-border bg-cream/50 dark:bg-night-surface">
+        <h3 class="text-[11px] uppercase tracking-[0.15em] font-semibold text-sage dark:text-night-text-muted mb-2">Evidence</h3>
+        <p class="text-sm text-charcoal dark:text-night-text leading-relaxed">{frontmatter.evidence}</p>
+      </div>
+
+      <!-- Counter -->
+      <div class="p-5 rounded-xl border border-cream dark:border-night-border bg-cream/50 dark:bg-night-surface">
+        <h3 class="text-[11px] uppercase tracking-[0.15em] font-semibold text-copper dark:text-copper mb-2">Counter-signal</h3>
+        <p class="text-sm text-charcoal dark:text-night-text leading-relaxed">{frontmatter.counter}</p>
+      </div>
+
+      <!-- Implication -->
+      <div class="p-5 rounded-xl border-2 border-forest/20 dark:border-sage/20 bg-forest/5 dark:bg-sage/5">
+        <h3 class="text-[11px] uppercase tracking-[0.15em] font-semibold text-forest dark:text-sage mb-2">If this continues</h3>
+        <p class="text-sm text-charcoal dark:text-night-text leading-relaxed">{frontmatter.implication}</p>
+      </div>
+
+      <!-- Time horizon -->
+      <div class="flex items-center gap-2 px-5 py-3 rounded-xl border border-cream dark:border-night-border">
+        <svg aria-hidden="true" class="w-4 h-4 text-copper" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-sage dark:text-night-text-muted">Time horizon:</span>
+        <span class="text-sm text-charcoal dark:text-night-text">{frontmatter.timeHorizon}</span>
+      </div>
+    </div>
+
+    <!-- Article body (MDX content) -->
+    <div class="prose prose-forest dark:prose-invert max-w-none
+                prose-headings:font-serif prose-headings:text-forest dark:prose-headings:text-night-text
+                prose-h2:text-2xl prose-h2:md:text-3xl prose-h2:mt-14 prose-h2:mb-6 prose-h2:font-bold
+                prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-4 prose-h3:font-semibold prose-h3:text-forest-light dark:prose-h3:text-sage
+                prose-p:text-charcoal-light dark:prose-p:text-night-text-muted prose-p:leading-relaxed
+                prose-a:text-copper prose-a:no-underline hover:prose-a:underline
+                prose-strong:text-charcoal dark:prose-strong:text-night-text
+                prose-blockquote:border-l-copper prose-blockquote:text-charcoal-light dark:prose-blockquote:text-night-text-muted
+                prose-code:text-forest dark:prose-code:text-sage prose-code:bg-cream dark:prose-code:bg-night-surface prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded">
+      <slot />
+    </div>
+
+    <!-- Sources -->
+    {frontmatter.sources && frontmatter.sources.length > 0 && (
+      <div class="mt-12 pt-8 border-t border-cream dark:border-night-border">
+        <h3 class="text-[11px] uppercase tracking-[0.15em] font-semibold text-sage dark:text-night-text-muted mb-4">Sources</h3>
+        <ul class="space-y-2">
+          {frontmatter.sources.map((source: string) => {
+            const urlMatch = source.match(/^(.+?)\s+(https?:\/\/\S+)$/);
+            return urlMatch ? (
+              <li class="text-sm">
+                <a href={urlMatch[2]} target="_blank" rel="noopener noreferrer" class="text-charcoal-light dark:text-night-text-muted hover:text-copper dark:hover:text-copper transition-colors underline decoration-cream dark:decoration-night-border hover:decoration-copper">
+                  {urlMatch[1]}
+                </a>
+              </li>
+            ) : (
+              <li class="text-sm text-charcoal-light dark:text-night-text-muted">{source}</li>
+            );
+          })}
+        </ul>
+      </div>
+    )}
+
+    <!-- Back link -->
+    <div class="mt-12 pt-8 border-t border-cream dark:border-night-border">
+      <a href="/" class="inline-flex items-center gap-2 text-sm font-medium text-sage dark:text-night-text-muted hover:text-copper transition-colors">
+        <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path d="M19.5 12h-15m0 0l6.75 6.75M4.5 12l6.75-6.75" />
+        </svg>
+        All signals
+      </a>
+    </div>
+  </article>
+</BaseLayout>

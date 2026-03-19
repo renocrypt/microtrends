@@ -1,0 +1,69 @@
+---
+---
+
+<div class="my-12">
+  <div id="cost-comparison-chart" class="w-full" style="min-height: 320px;"></div>
+</div>
+
+<script>
+  import { isDark, palette, getLayout, plotlyConfig, observeTheme } from '../PlotlyColors';
+
+  async function render() {
+    const Plotly = await import('plotly.js-dist-min');
+    const dark = isDark();
+
+    const res = await fetch('/data/visit-cost-comparison.csv');
+    const text = await res.text();
+    const rows = text.trim().split('\n').slice(1).map(r => {
+      const parts = r.match(/^([^,]+),(\d+),(\d+),"(.+)"$/);
+      return parts ? { channel: parts[1], low: +parts[2], high: +parts[3], label: parts[4] } : null;
+    }).filter(Boolean) as { channel: string; low: number; high: number; label: string }[];
+
+    const channels = rows.map(r => r.channel).reverse();
+    const midpoints = rows.map(r => (r.low + r.high) / 2).reverse();
+    const labels = rows.map(r => r.label).reverse();
+
+    function barColors(d: boolean) {
+      return [
+        d ? palette.sage : palette.forest,
+        d ? palette.nightTextMuted : palette.charcoalLight,
+        d ? palette.nightTextMuted : palette.charcoalLight,
+        d ? palette.copperLight : palette.copper,
+      ];
+    }
+
+    const trace = {
+      type: 'bar' as const, orientation: 'h' as const,
+      y: channels, x: midpoints,
+      text: labels, textposition: 'outside' as const,
+      textfont: { size: 12, color: dark ? palette.nightText : palette.charcoal },
+      marker: { color: barColors(dark) },
+      hovertemplate: '<b>%{y}</b><br>Cost: %{text}<extra></extra>',
+    };
+
+    const layout = {
+      ...getLayout(dark),
+      height: 320,
+      margin: { t: 10, r: 100, b: 30, l: 160 },
+      xaxis: { ...getLayout(dark).xaxis, showticklabels: false, showgrid: false, zeroline: false },
+      yaxis: { ...getLayout(dark).yaxis, automargin: true, tickfont: { size: 12 } },
+      bargap: 0.35,
+    };
+
+    Plotly.newPlot('cost-comparison-chart', [trace], layout, plotlyConfig);
+
+    observeTheme('cost-comparison-chart', (nowDark) => {
+      Plotly.restyle('cost-comparison-chart', {
+        'marker.color': [barColors(nowDark)],
+        'textfont.color': nowDark ? palette.nightText : palette.charcoal,
+      } as any);
+      Plotly.relayout('cost-comparison-chart', {
+        ...getLayout(nowDark), height: 320,
+        margin: { t: 10, r: 100, b: 30, l: 160 },
+        'xaxis.showticklabels': false, 'xaxis.showgrid': false, 'xaxis.zeroline': false,
+      });
+    });
+  }
+
+  render();
+</script>
