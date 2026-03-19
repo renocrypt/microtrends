@@ -45,7 +45,7 @@
       ...getLayout(dark),
       height: 320,
       margin: { t: 10, r: 100, b: 30, l: 160 },
-      xaxis: { ...getLayout(dark).xaxis, showticklabels: false, showgrid: false, zeroline: false },
+      xaxis: { ...getLayout(dark).xaxis, type: 'log' as const, showticklabels: true, showgrid: true, zeroline: false, dtick: 1, tickprefix: '$' },
       yaxis: { ...getLayout(dark).yaxis, automargin: true, tickfont: { size: 12 } },
       bargap: 0.35,
     };
@@ -60,7 +60,7 @@
       Plotly.relayout('cost-comparison-chart', {
         ...getLayout(nowDark), height: 320,
         margin: { t: 10, r: 100, b: 30, l: 160 },
-        'xaxis.showticklabels': false, 'xaxis.showgrid': false, 'xaxis.zeroline': false,
+        'xaxis.type': 'log', 'xaxis.showticklabels': true, 'xaxis.showgrid': true, 'xaxis.zeroline': false,
       });
     });
   }
